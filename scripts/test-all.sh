@@ -321,7 +321,7 @@ if [ "$WHAT" = "big" ]; then
   LIMIT="${LIMIT:-0}"   # >0: only the first LIMIT images of the list (they are in order of use)
   BIG="$OUT/big-results.tsv"
   [ -f "$BIG" ] || printf 'set\timage\tplatform\tclassic\tkernels\tpy_kernels\tr_kernels\tuser\tcompile\tmodules\tmodules_build\tmodules_check\tapptainer\trstudio\tvscode\tdesktop\tigv\tminutes\treason\tremoved\tskipped\n' > "$BIG"
-  NETRE='failed to resolve reference|i/o timeout|x509:|TLS handshake|no such host|connection refused|connection reset|connection timed out|toomanyrequests|unexpected EOF|net/http|failed to copy: read tcp|received unexpected HTTP status: 5[0-9][0-9]|Bad Gateway|Gateway Time-out|Service Unavailable'
+  NETRE='failed to resolve reference|i/o timeout|context deadline exceeded|Client.Timeout exceeded|x509:|TLS handshake|no such host|connection refused|connection reset|connection timed out|toomanyrequests|unexpected EOF|net/http|failed to copy: read tcp|received unexpected HTTP status: 5[0-9][0-9]|Bad Gateway|Gateway Time-out|Service Unavailable'
   NET_TRIES="${NET_TRIES:-0}"   # tries of an image that fails for the network: 0 = until a real result
   # packages of the image the build REMOVED (should never happen: "-"), and packages of
   # JupyDo's apt bundle it SKIPPED because they would have removed packages of the image

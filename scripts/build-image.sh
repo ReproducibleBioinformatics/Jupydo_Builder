@@ -22,7 +22,18 @@ if [ -n "${CONVERTED_FROM:-}" ]; then
   [ -z "${PLATFORM:-}" ] || PLATFORM_ARGS=(--platform "$PLATFORM")  # converted here: local only
 elif [ -n "${PLATFORM:-}" ]; then
   PLATFORM_ARGS=(--platform "$PLATFORM")
-  docker pull --quiet "${PLATFORM_ARGS[@]}" "$BASE" >/dev/null
+  # Docker sometimes refuses one platform of an image when a leftover of another one is
+  # still in its store ("cannot overwrite digest"): that copy is removed, then pulled again
+  if ! PULL_ERR="$(docker pull --quiet "${PLATFORM_ARGS[@]}" "$BASE" 2>&1 >/dev/null)"; then
+    if echo "$PULL_ERR" | grep -q "cannot overwrite digest"; then
+      echo "[jupydo] Docker kept a leftover of another platform of ${BASE}: removed, pulling again" >&2
+      docker image rm "$BASE" >/dev/null 2>&1 || true
+      docker pull --quiet "${PLATFORM_ARGS[@]}" "$BASE" >/dev/null
+    else
+      echo "$PULL_ERR" >&2
+      exit 1
+    fi
+  fi
 else
   docker image inspect "$BASE" >/dev/null 2>&1 || docker pull --quiet "$BASE" >/dev/null
 fi

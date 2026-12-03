@@ -5,11 +5,15 @@
 # one after the other):
 #   amd64    the amd64 list natively, in 4 parts at the same time (lists/bigtest/
 #            amd64-part0..3.tsv), and the arm64 list in emulation
-#   arm64-a  the arm64 list natively, then the first half of the amd64 list in emulation
-#            (lists/bigtest/amd64-half1.tsv)
-#   arm64-b  the second half of the amd64 list in emulation (lists/bigtest/amd64-half2.tsv)
-# Each part runs in its own tmux session (big0..big3 and big-arm, or big) and writes
-#   tests/bigtest-<list arch>-on-<machine arch>[-partN|-halfN]/big-results.tsv
+#   arm64-a  the arm64 list natively, and parts 0-3 of the amd64 list in emulation
+#            (lists/bigtest/amd64-emu-part0..3.tsv), all at the same time
+#   arm64-b  parts 4-8 of the amd64 list in emulation (lists/bigtest/amd64-emu-part4..8.tsv),
+#            at the same time
+# (the amd64 list is split in 9 parts for emulation: QEMU runs each build on few cores,
+# so several builds at the same time use the machine; parts 0-3 on the machine that also
+# runs the arm64 list natively)
+# Each part runs in its own tmux session (big0.., big-arm, big-emu0..8) and writes
+#   tests/bigtest-<list arch>-on-<machine arch>[-partN|-emu-partN]/big-results.tsv
 # with the build log of each image in logs/ and the machine's description in
 # environment.txt. A part can be stopped and started again: it goes on where it stopped.
 # Before: sudo scripts/setup-host.sh (Docker, the same QEMU on every machine, AppArmor)
@@ -66,11 +70,9 @@ case "$ROLE" in
     for i in 0 1 2 3; do start "big$i" "$L/amd64-part$i.tsv" amd64 "tests/bigtest-amd64-on-amd64-part$i" KEEP_CACHE=500GB; done
     start big-arm "$ARM64" arm64 tests/bigtest-arm64-on-amd64 KEEP_CACHE=500GB ;;
   arm64-a)
-    environment tests/bigtest-arm64-on-arm64
-    environment tests/bigtest-amd64-on-arm64-half1
-    tmux new -d -s big "LIST=$ARM64 RUN_DIR=tests/bigtest-arm64-on-arm64 BIG_ARCH=arm64 scripts/test-all.sh big; LIST=$L/amd64-half1.tsv RUN_DIR=tests/bigtest-amd64-on-arm64-half1 BIG_ARCH=amd64 scripts/test-all.sh big; bash"
-    echo "started big: $ARM64 (arm64), then $L/amd64-half1.tsv (amd64, emulated)" ;;
+    start big-arm "$ARM64" arm64 tests/bigtest-arm64-on-arm64
+    for i in 0 1 2 3; do start "big-emu$i" "$L/amd64-emu-part$i.tsv" amd64 "tests/bigtest-amd64-on-arm64-emu-part$i"; done ;;
   arm64-b)
-    start big "$L/amd64-half2.tsv" amd64 tests/bigtest-amd64-on-arm64-half2 ;;
+    for i in 4 5 6 7 8; do start "big-emu$i" "$L/amd64-emu-part$i.tsv" amd64 "tests/bigtest-amd64-on-arm64-emu-part$i"; done ;;
 esac
 echo "follow with: tmux attach -t <session>   (detach: Ctrl-b d)"
