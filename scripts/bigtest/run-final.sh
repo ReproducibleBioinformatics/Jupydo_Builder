@@ -66,12 +66,14 @@ start() {  # start <session> <list> <list arch> <run folder> [KEEP_CACHE=...]
 case "$ROLE" in
   amd64)
     # (a shared server: Docker's build cache, common to all its users, is pruned only
-    # above 500 GB; the arm64 machines keep test-all.sh's default)
+    # above 500 GB)
     for i in 0 1 2 3; do start "big$i" "$L/amd64-part$i.tsv" amd64 "tests/bigtest-amd64-on-amd64-part$i" KEEP_CACHE=500GB; done
     start big-arm "$ARM64" arm64 tests/bigtest-arm64-on-amd64 KEEP_CACHE=500GB ;;
   arm64-a)
-    start big-arm "$ARM64" arm64 tests/bigtest-arm64-on-arm64
-    for i in 0 1 2 3; do start "big-emu$i" "$L/amd64-emu-part$i.tsv" amd64 "tests/bigtest-amd64-on-arm64-emu-part$i"; done ;;
+    # (a machine whose disk is shared with other work: Docker's build cache is pruned
+    # above 20 GB, so that five builds at the same time do not fill it; only speed changes)
+    start big-arm "$ARM64" arm64 tests/bigtest-arm64-on-arm64 KEEP_CACHE=20GB
+    for i in 0 1 2 3; do start "big-emu$i" "$L/amd64-emu-part$i.tsv" amd64 "tests/bigtest-amd64-on-arm64-emu-part$i" KEEP_CACHE=20GB; done ;;
   arm64-b)
     for i in 4 5 6 7 8; do start "big-emu$i" "$L/amd64-emu-part$i.tsv" amd64 "tests/bigtest-amd64-on-arm64-emu-part$i"; done ;;
 esac
