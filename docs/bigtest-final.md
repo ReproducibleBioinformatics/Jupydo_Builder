@@ -33,7 +33,7 @@ REFUSED = images JupyDo does not support: Debian 10/11, images too old for JupyD
 - Builder: commit `edd2bf70bb90ce31c8765c24f9a3e0893b58405f` of
   https://github.com/ReproducibleBioinformatics/Jupydo_Builder, test script `scripts/test-all.sh big`, split over the machines by
   `scripts/bigtest/run-final.sh` (roles `amd64`, `arm64-a`, `arm64-b`). The builder source
-  of this Zenodo version is commit `28d9bcc`: the same builder and tests, plus this
+  of this Zenodo version is a later commit: the same builder and tests, plus this
   description, the build-cache setting of the arm64-a role written in `run-final.sh`
   (used in the run, set by hand at its start) and the image verification tool.
 - Bundles: the vendored bundles of this Zenodo record (the machines used version 3,
